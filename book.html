@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Management</title>
+    <style>
+        body { font-family: Arial; margin: 30px; background: #f4f6f9; }
+        h1 { color: #243b55; }
+        input, button { padding: 10px; margin: 5px; }
+        button { cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+        th, td { border: 1px solid #ccc; padding: 12px; text-align: left; }
+        th { background: #243b55; color: white; }
+        a { display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Book Management</h1>
+
+    <form id="bookForm">
+        <input type="text" id="title" placeholder="Book Title" required>
+        <input type="text" id="author" placeholder="Author Name" required>
+        <input type="text" id="isbn" placeholder="ISBN Number" required>
+        <button type="submit">Add Book</button>
+    </form>
+
+    <h2>Search Books</h2>
+    <input type="text" id="search" placeholder="Search by title or author">
+
+    <h2>Book List</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>ISBN</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="bookList"></tbody>
+    </table>
+
+    <a href="index.html">Back to Home</a>
+
+    <script>
+        let books = JSON.parse(localStorage.getItem("books")) || [];
+        let editIndex = -1;
+
+        const form = document.getElementById("bookForm");
+
+        form.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const book = {
+                title: document.getElementById("title").value.trim(),
+                author: document.getElementById("author").value.trim(),
+                isbn: document.getElementById("isbn").value.trim()
+            };
+
+            if (editIndex === -1) {
+                books.push(book);
+            } else {
+                books[editIndex] = book;
+                editIndex = -1;
+            }
+
+            saveBooks();
+            form.reset();
+        });
+
+        function saveBooks() {
+            localStorage.setItem("books", JSON.stringify(books));
+            displayBooks();
+        }
+
+        function displayBooks() {
+            const list = document.getElementById("bookList");
+            const query = document.getElementById("search").value.toLowerCase();
+            list.innerHTML = "";
+
+            books.forEach((book, index) => {
+                if (
+                    book.title.toLowerCase().includes(query) ||
+                    book.author.toLowerCase().includes(query)
+                ) {
+                    const row = document.createElement("tr");
+
+                    [book.title, book.author, book.isbn].forEach(value => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+
+                    const actions = document.createElement("td");
+
+                    const editButton = document.createElement("button");
+                    editButton.textContent = "Edit";
+                    editButton.onclick = () => {
+                        document.getElementById("title").value = book.title;
+                        document.getElementById("author").value = book.author;
+                        document.getElementById("isbn").value = book.isbn;
+                        editIndex = index;
+                    };
+
+                    const deleteButton = document.createElement("button");
+                    deleteButton.textContent = "Delete";
+                    deleteButton.onclick = () => {
+                        books.splice(index, 1);
+                        saveBooks();
+                    };
+
+                    actions.append(editButton, deleteButton);
+                    row.appendChild(actions);
+                    list.appendChild(row);
+                }
+            });
+        }
+
+        document.getElementById("search").addEventListener("input", displayBooks);
+        displayBooks();
+    </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Management</title>
+    <style>
+        body { font-family: Arial; margin: 30px; background: #f4f6f9; }
+        h1 { color: #243b55; }
+        input, button { padding: 10px; margin: 5px; }
+        button { cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+        th, td { border: 1px solid #ccc; padding: 12px; text-align: left; }
+        th { background: #243b55; color: white; }
+        a { display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Member Management</h1>
+
+    <form id="memberForm">
+        <input type="text" id="name" placeholder="Member Name" required>
+        <input type="email" id="email" placeholder="Email Address" required>
+        <input type="text" id="phone" placeholder="Phone Number" required>
+        <button type="submit">Add Member</button>
+    </form>
+
+    <h2>Search Members</h2>
+    <input type="text" id="search" placeholder="Search by name or email">
+
+    <h2>Member List</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="memberList"></tbody>
+    </table>
+
+    <a href="index.html">Back to Home</a>
+
+    <script>
+        let members = JSON.parse(localStorage.getItem("members")) || [];
+        let editIndex = -1;
+
+        const form = document.getElementById("memberForm");
+
+        form.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const member = {
+                name: document.getElementById("name").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                phone: document.getElementById("phone").value.trim()
+            };
+
+            if (editIndex === -1) {
+                members.push(member);
+            } else {
+                members[editIndex] = member;
+                editIndex = -1;
+            }
+
+            saveMembers();
+            form.reset();
+        });
+
+        function saveMembers() {
+            localStorage.setItem("members", JSON.stringify(members));
+            displayMembers();
+        }
+
+        function displayMembers() {
+            const list = document.getElementById("memberList");
+            const query = document.getElementById("search").value.toLowerCase();
+            list.innerHTML = "";
+
+            members.forEach((member, index) => {
+                if (
+                    member.name.toLowerCase().includes(query) ||
+                    member.email.toLowerCase().includes(query)
+                ) {
+                    const row = document.createElement("tr");
+
+                    [member.name, member.email, member.phone].forEach(value => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+
+                    const actions = document.createElement("td");
+
+                    const editButton = document.createElement("button");
+                    editButton.textContent = "Edit";
+                    editButton.onclick = () => {
+                        document.getElementById("name").value = member.name;
+                        document.getElementById("email").value = member.email;
+                        document.getElementById("phone").value = member.phone;
+                        editIndex = index;
+                    };
+
+                    const deleteButton = document.createElement("button");
+                    deleteButton.textContent = "Delete";
+                    deleteButton.onclick = () => {
+                        members.splice(index, 1);
+                        saveMembers();
+                    };
+
+                    actions.append(editButton, deleteButton);
+                    row.appendChild(actions);
+                    list.appendChild(row);
+                }
+            });
+        }
+
+        document.getElementById("search").addEventListener("input", displayMembers);
+        displayMembers();
+    </script>
+</body>
+</html>
